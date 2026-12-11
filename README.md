@@ -160,3 +160,17 @@ My next changes would be to:
 Collecting logs is only the first step. I could see traces of the simulation in Splunk, but identifying the source, timing, and meaning of each alert took more work. Clear fields, consistent timestamps, and correlation would make those events much easier to investigate.
 
 **Tools:** pfSense · Snort · Kiwi Syslog · Splunk Enterprise · Nmap / Zenmap · Infection Monkey
+
+
+## Checking Snort log intake in Splunk
+
+If the Snort search comes back empty, set the time picker to the period covered by the lab capture and check what Splunk has indexed in that range. Use a short range on a shared instance.
+
+```spl
+index=*
+| stats count AS events latest(_time) AS last_seen BY index host source sourcetype
+| convert ctime(last_seen)
+| sort - last_seen
+```
+
+Look for the index, host, source, and sourcetype that match the lab feed, then use those values to narrow the next search. If the expected source is missing, check whether the collector received the logs and whether Splunk is monitoring that input. Compare the time on a raw event with Splunk’s `_time` before widening the search window.
